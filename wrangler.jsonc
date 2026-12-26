@@ -1,0 +1,5 @@
+{
+  "vars": {
+    "OAUTH_ENV": "production"
+  }
+}
