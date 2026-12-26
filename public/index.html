@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f2fbff">
+  <title>OAuth Test | NekoBox</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: flex; align-items: center;
+      justify-content: center; background: #f2fbff;
+      font-family: Arial, sans-serif; color: #263746;
+    }
+    .container {
+      width: min(420px, calc(100% - 36px)); padding: 36px 28px;
+      background: white; border: 1px solid #e3f1f8; border-radius: 18px;
+      box-shadow: 0 10px 35px #b9dce933; text-align: center;
+    }
+    h1 { font-size: 23px; margin: 0 0 8px; }
+    .description { color: #8295a3; font-size: 13px; margin-bottom: 30px; }
+    .status {
+      background: #f3faff; border-radius: 10px; padding: 14px;
+      font-size: 13px; color: #5794b9; margin-top: 14px;
+      overflow-wrap: anywhere;
+    }
+    .footer { margin-top: 25px; font-size: 11px; color: #aab8c1; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>NekoBox OAuth</h1>
+    <p class="description">Authentication Test Environment</p>
+
+    <div class="status" id="sdk-status">OAuth SDK 読み込み中...</div>
+    <div class="status" id="api-status">API 接続確認中...</div>
+
+    <div class="footer">NekoBox Authentication System</div>
+  </main>
+
+  <script>
+    // SDKのロード結果を正確に表示するため、動的に読み込みます。
+    (() => {
+      const status = document.getElementById("sdk-status");
+      const script = document.createElement("script");
+      script.src = "https://accounts.nekobox.jp/login.js";
+      script.dataset.siteId = "ns_a3c0ca86380ed341";
+      script.onload = () => {
+        status.textContent = "OAuth SDK 読み込み成功";
+      };
+      script.onerror = () => {
+        status.textContent = "OAuth SDK 読み込み失敗";
+      };
+      document.head.appendChild(script);
+    })();
+
+    // Worker APIの疎通確認。Secretの値はブラウザへ返しません。
+    fetch("/api/health")
+      .then(async (response) => {
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const result = await response.json();
+        document.getElementById("api-status").textContent =
+          result.secretConfigured
+            ? "OAuth API 接続成功（Secret設定済み）"
+            : "OAuth API 接続成功（Secret未設定）";
+      })
+      .catch(() => {
+        document.getElementById("api-status").textContent =
+          "OAuth API 接続失敗";
+      });
+  </script>
+</body>
+</html>
