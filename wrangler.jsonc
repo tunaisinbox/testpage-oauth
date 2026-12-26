@@ -7,4 +7,7 @@
     "directory": "./public",
     "binding": "ASSETS"
   }
+  "vars": {
+    "NEKOBOX_CLIENT_SECRET": "nss_1e456c55a43b797803f54d1f0275e4970007bc4a62f35745"
+  },
 }
